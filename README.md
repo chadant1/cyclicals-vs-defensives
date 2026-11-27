@@ -23,6 +23,16 @@ The app also shows:
 - **Arrows** where the weekly histogram crosses zero.
 - **Table** of all 8 ETFs and both baskets: 1 week, 1 month and 3 months.
 
+## Alert
+
+**Fires when** the ratio closes below its 200-day average **and** the S&P 500 closes the day up **4.5% or more**. That combination has shown up at washout lows, such as Nov 2008, Mar 2009, Dec 2018, Mar 2020 and Apr 2025. The app lists every past signal and what the S&P did 1, 3, 6 and 12 months later.
+
+- Checked every weeknight after the close by the GitHub Action.
+- When it fires, the Action opens a GitHub issue that @mentions you. GitHub sends that to your email and the GitHub mobile app. Close the issue once you've seen it.
+- **Test it:** *Actions* → **Update prices** → **Run workflow** → tick *Send a test alert*.
+- **Optional phone push without GitHub:** install the free [ntfy](https://ntfy.sh) app, subscribe to a hard-to-guess topic name, and save that name as a repo secret called `NTFY_TOPIC` (*Settings* → *Secrets and variables* → *Actions*).
+- To change the trigger, edit `MA_LEN` or `SPX_UP_PCT` at the top of `scripts/fetch_prices.py`.
+
 ## Install it on your phone
 
 - **iPhone (Safari):** Share button → *Add to Home Screen*
