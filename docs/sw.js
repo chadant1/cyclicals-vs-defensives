@@ -1,5 +1,5 @@
 // Offline support: app shell cached; prices fetched fresh when online, cached copy when offline.
-const VERSION = 'cvd-v1';
+const VERSION = 'cvd-v2';
 const SHELL = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.webmanifest',
   'vendor/lightweight-charts.standalone.production.js',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];

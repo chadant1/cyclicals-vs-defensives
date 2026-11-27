@@ -5,12 +5,18 @@ on:
     # 22:17 UTC on weekdays, after the US close (4:17 pm Central in winter, 5:17 pm in summer)
     - cron: "17 22 * * 1-5"
   workflow_dispatch: # "Run workflow" button for an on-demand update
+    inputs:
+      test_alert:
+        description: "Send a test alert (opens a GitHub issue that mentions you)"
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths: ["docs/**", "scripts/**", ".github/workflows/**"]
 
 permissions:
   contents: write
+  issues: write
   pages: write
   id-token: write
 
@@ -29,13 +35,30 @@ jobs:
           python-version: "3.12"
           cache: pip
       - run: pip install -r requirements.txt
-      - name: Download prices
+      - name: Download prices and check the alert
+        id: fetch
         run: python scripts/fetch_prices.py
+        env:
+          TEST_ALERT: ${{ inputs.test_alert || 'false' }}
+      - name: Send alert (GitHub issue that @mentions you)
+        if: steps.fetch.outputs.notify == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.fetch.outputs.title }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          gh issue create --repo "$GITHUB_REPOSITORY" --title "$TITLE" --body-file alert.md
+          # optional phone push via the free ntfy app: add a repo secret named NTFY_TOPIC
+          if [ -n "$NTFY_TOPIC" ]; then
+            curl -s -H "Title: Cyc/Def alert" -H "Priority: high" -H "Click: https://chadant1.github.io/cyclicals-vs-defensives/" \
+              -d "$TITLE" "https://ntfy.sh/$NTFY_TOPIC" > /dev/null || true
+          fi
+          rm -f alert.md
       - name: Commit data
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/data
+          git add docs/data scripts/alert_state.json 2>/dev/null || git add docs/data
           git diff --staged --quiet || git commit -m "Prices $(date -u +%F)"
           git push
 

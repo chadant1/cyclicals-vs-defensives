@@ -12,6 +12,7 @@ const $ = (id) => document.getElementById(id);
 
 let S = loadSettings();
 let DATA = null;   // prices.json
+let ALERTS = null; // alerts.json (written by the nightly job)
 let DAYS = [];     // daily bars with ratio / sma / hist
 let BARS = [];     // bars for the chosen timeframe
 let BY_TIME = new Map();
@@ -144,6 +145,14 @@ function setSeriesData() {
       markers.push({ time: BARS[k].time, position: up ? 'belowBar' : 'aboveBar', color: up ? g : r, shape: up ? 'arrowUp' : 'arrowDown' });
     }
   }
+  if (ALERTS) {
+    const amber = css('--amber');
+    for (const h of ALERTS.history) {
+      const t = S.tf === 'W' ? weekStart(h.date) : h.date;
+      if (BY_TIME.has(t)) markers.push({ time: t, position: 'belowBar', color: amber, shape: 'circle', size: 1.4 });
+    }
+  }
+  markers.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
   sRatio.setMarkers(markers);
 }
 
@@ -259,6 +268,51 @@ function renderAll(keepRange) {
   renderLegend(BARS[BARS.length - 1]);
   renderReading();
   renderTable();
+  renderAlert();
+}
+
+function renderAlert() {
+  const line = $('alert-line');
+  if (!ALERTS) {
+    line.hidden = true;
+    $('alert-status').textContent = 'Alert status appears after the next nightly update.';
+    return;
+  }
+  const { latest: L, rule, history } = ALERTS;
+  const th = rule.spx_up_pct;
+  $('alert-th').textContent = String(th);
+  const spx = `S&P 500 ${pct(L.spx_day)} on ${fmtDate(L.date, { month: 'short', day: 'numeric' })}`;
+  let state, short, long;
+  if (L.triggered) {
+    state = 'fired';
+    short = `Alert fired ${fmtDate(L.date, { month: 'short', day: 'numeric' })}: S&P ${pct(L.spx_day)} with the ratio below its average`;
+    long = `<b class="tag-s fired">FIRED</b>${esc(spx)} while the ratio sat ${pct(L.vs_avg)} vs its ${rule.ma_len}-day average.`;
+  } else if (L.below_avg) {
+    state = 'armed';
+    short = `Alert armed: ratio is below its average, waiting for an S&P day of +${th}% or more`;
+    long = `<b class="tag-s armed">ARMED</b>The ratio is below its ${rule.ma_len}-day average (${pct(L.vs_avg)}). Waiting for an S&P 500 day of +${th}% or more. Last close: ${esc(spx)}.`;
+  } else {
+    state = 'off';
+    short = `Alert not armed: ratio is above its ${rule.ma_len}-day average`;
+    long = `<b class="tag-s off">NOT ARMED</b>The ratio is above its ${rule.ma_len}-day average (${pct(L.vs_avg)}), so an S&P surge would not trigger it. Last close: ${esc(spx)}.`;
+  }
+  line.className = 'alert-line ' + state;
+  line.textContent = short;
+  line.hidden = false;
+  $('alert-status').innerHTML = long;
+
+  const rows = history.slice().reverse();
+  $('alert-hist-title').textContent = `Past signals (${history.length} since ${DATA.dates[0].slice(0, 4)})`;
+  const cell = (v, d = 1) => `<td class="${v == null ? '' : cls(v)}">${v == null ? '—' : pct(v, d)}</td>`;
+  const H = ['1M', '3M', '6M', '1Y'];
+  let html = rows.map((h) => `<tr><td>${esc(fmtDate(h.date))}</td>${cell(h.spx_day, 2)}${cell(h.vs_avg, 2)}${H.map((k) => cell(h.fwd[k])).join('')}</tr>`).join('');
+  if (history.length) {
+    const avg = (k) => { const v = history.map((h) => h.fwd[k]).filter((x) => x != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
+    const win = (k) => { const v = history.map((h) => h.fwd[k]).filter((x) => x != null); return v.length ? Math.round(100 * v.filter((x) => x > 0).length / v.length) + '%' : '—'; };
+    html += `<tr class="sum"><td>Average</td><td></td><td></td>${H.map((k) => cell(avg(k))).join('')}</tr>`;
+    html += `<tr class="sum"><td>% positive</td><td></td><td></td>${H.map((k) => `<td>${win(k)}</td>`).join('')}</tr>`;
+  } else html = '<tr><td colspan="7" class="muted">No past signals.</td></tr>';
+  $('alert-body').innerHTML = html;
 }
 
 // ---------- data ----------
@@ -268,7 +322,12 @@ async function loadData(fresh) {
   try {
     const res = await fetch('data/prices.json' + (fresh ? '?t=' + Date.now() : ''), { cache: fresh ? 'no-store' : 'no-cache' });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    DATA = await res.json();
+    const q = fresh ? '?t=' + Date.now() : '';
+    const [data, alerts] = await Promise.all([
+      res.json(),
+      fetch('data/alerts.json' + q, { cache: fresh ? 'no-store' : 'no-cache' }).then((r) => (r.ok ? r.json() : null)).catch(() => null),
+    ]);
+    DATA = data; ALERTS = alerts;
     renderAll(false);
   } catch (e) {
     const banner = $('banner');
