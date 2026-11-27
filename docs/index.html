@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cyclicals vs Defensives</title>
+<meta name="description" content="Cyclicals (IYT, ITB, XRT, KRE, SMH) vs Defensives (XLU, XLP, XLV) ratio with its 200-day average and a % above/below histogram.">
+<meta name="theme-color" content="#0b0f14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cyc / Def">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <img src="icons/icon-192.png" alt="" width="28" height="28">
+    <div>
+      <h1>Cyclicals vs Defensives</h1>
+      <p id="asof" class="muted small">Loading…</p>
+    </div>
+  </div>
+  <button id="btn-refresh" class="icon-btn" title="Reload latest data" aria-label="Reload latest data">
+    <svg viewBox="0 0 24 24" width="20" height="20"><path fill="currentColor" d="M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+  </button>
+</header>
+
+<div id="banner" class="notice" hidden></div>
+
+<main>
+  <section class="reading" id="reading" aria-live="polite">
+    <div class="regime">
+      <span id="regime-dot" class="dot"></span>
+      <div>
+        <div id="regime" class="regime-label">—</div>
+        <div id="regime-sub" class="muted small"></div>
+      </div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="k">vs <span class="ma-name">200-day avg</span></div><div id="s-hist" class="v big">—</div><div id="s-hist-chg" class="small muted"></div></div>
+      <div class="stat"><div class="k">Ratio</div><div id="s-ratio" class="v">—</div><div id="s-ratio-chg" class="small muted"></div></div>
+      <div class="stat"><div class="k">Average</div><div id="s-sma" class="v">—</div><div id="s-sma-chg" class="small muted"></div></div>
+    </div>
+    <p id="context" class="context"></p>
+  </section>
+
+  <div class="toolbar">
+    <div class="seg" role="group" aria-label="Timeframe">
+      <button data-tf="D">D</button><button data-tf="W">W</button>
+    </div>
+    <div class="seg" role="group" aria-label="Range">
+      <button data-range="1">1Y</button><button data-range="3">3Y</button><button data-range="5">5Y</button><button data-range="10">10Y</button><button data-range="0">All</button>
+    </div>
+  </div>
+
+  <section class="charts">
+    <div class="pane"><div class="legend" id="legend-top"></div><div id="chart-top" class="chart-top"></div></div>
+    <div class="pane"><div class="legend" id="legend-bot"></div><div id="chart-bot" class="chart-bot"></div></div>
+  </section>
+
+  <h3>The 8 ETFs</h3>
+  <div class="scroll">
+    <table class="comp">
+      <thead><tr><th>ETF</th><th>Last</th><th>1W</th><th>1M</th><th>3M</th></tr></thead>
+      <tbody id="comp-body"></tbody>
+    </table>
+  </div>
+  <p class="muted small">Basket rows are the geometric average of their ETFs, the same way the ratio is built.</p>
+
+  <h3>Settings</h3>
+  <div class="settings">
+    <label>Moving average (trading days)
+      <select id="set-len">
+        <option value="50">50</option><option value="100">100</option><option value="150">150</option>
+        <option value="200">200</option><option value="250">250</option>
+      </select>
+    </label>
+    <label class="check"><input type="checkbox" id="set-markers"> Mark zero-line crosses</label>
+  </div>
+
+  <h3>How to read it</h3>
+  <div class="howto">
+    <p><b>The ratio</b> is the geometric average of 5 economically sensitive ETFs (transports IYT, homebuilders ITB, retail XRT, regional banks KRE, semiconductors SMH) divided by the geometric average of 3 defensive ETFs (utilities XLU, staples XLP, health care XLV). In TradingView it is <code>(IYT*ITB*XRT*KRE*SMH)^0.2/(XLU*XLP*XLV)^0.333</code>.</p>
+    <p><b>Rising ratio</b>: money is flowing toward growth-sensitive parts of the market, which is usually risk-on. <b>Falling ratio</b>: investors are hiding in defensive sectors, which often comes before or during market weakness.</p>
+    <p><b>The histogram</b> is how far the ratio sits above (green) or below (red) its moving average, in percent. The turns to watch: the histogram flipping red after a long green run, and red bars starting to shrink after a deep drop, which has often marked a low in risk appetite.</p>
+    <p class="muted small">One input among many, not a trading signal on its own. Not financial advice.</p>
+  </div>
+
+  <footer class="muted small">
+    <p>Prices: Yahoo Finance daily closes (split-adjusted), updated weeknights after the close. <a id="run-link" href="#" target="_blank" rel="noopener">Update now on GitHub</a></p>
+    <p>Charts by <a href="https://www.tradingview.com/lightweight-charts/" target="_blank" rel="noopener">TradingView Lightweight Charts</a>.</p>
+  </footer>
+</main>
+
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
