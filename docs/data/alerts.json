@@ -1,16 +1,16 @@
 {
- "updated": "2026-12-23T02:16:16Z",
+ "updated": "2026-12-24T02:35:17Z",
  "rule": {
   "ma_len": 200,
   "spx_up_pct": 4.5
  },
  "latest": {
-  "date": "2026-12-21",
-  "ratio": 1.2531,
-  "sma": 1.4099,
-  "vs_avg": -11.12,
-  "spx": 7349.16,
-  "spx_day": 0.66,
+  "date": "2026-12-23",
+  "ratio": 1.2404,
+  "sma": 1.4094,
+  "vs_avg": -11.99,
+  "spx": 7378.44,
+  "spx_day": 0.82,
   "below_avg": true,
   "triggered": false
  },
@@ -261,7 +261,7 @@
    "vs_avg": -7.97,
    "spx": 7237.17,
    "fwd": {
-    "1M": null,
+    "1M": 1.95,
     "3M": null,
     "6M": null,
     "1Y": null
